@@ -1,0 +1,76 @@
+services:
+  # ── MLflow Tracking Server ──
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.20.0
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./mlruns:/mlflow/mlruns
+      - ./mlartifacts:/mlflow/mlartifacts
+    command: >
+      mlflow server
+      --host 0.0.0.0
+      --port 5000
+      --backend-store-uri sqlite:///mlflow/mlruns/mlflow.db
+      --default-artifact-root /mlflow/mlartifacts
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ── Voltix Training Pipeline ──
+  train:
+    build: .
+    volumes:
+      - ./data:/app/data:ro
+      - ./models:/app/models
+      - ./plots:/app/plots
+      - ./mlruns:/app/mlruns
+      - ./logs:/app/logs
+    env_file: .env
+    environment:
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+    command: train
+    depends_on:
+      mlflow:
+        condition: service_healthy
+    profiles: ["train"]
+
+  # ── Voltix 48h Forecast ──
+  forecast:
+    build: .
+    volumes:
+      - ./data:/app/data:ro
+      - ./models:/app/models:ro
+      - ./forecasts:/app/forecasts
+      - ./mlruns:/app/mlruns
+      - ./logs:/app/logs
+    env_file: .env
+    environment:
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+    command: forecast
+    depends_on:
+      mlflow:
+        condition: service_healthy
+    profiles: ["forecast"]
+
+  # ── Voltix REST API ──
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./models:/app/models:ro
+      - ./forecasts:/app/forecasts:ro
+      - ./logs:/app/logs
+    env_file: .env
+    environment:
+      - VOLTIX_MODEL_PATH=models/xgboost_best_model.joblib
+      - VOLTIX_FORECAST_PATH=forecasts/forecast_48h.csv
+    entrypoint: ["uvicorn", "src.voltix.api:app", "--host", "0.0.0.0", "--port", "8000"]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3

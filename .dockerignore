@@ -1,0 +1,52 @@
+# Git
+.git
+.gitignore
+
+# Python
+__pycache__
+*.py[cod]
+*.egg-info
+dist
+build
+.eggs
+
+# Virtual envs
+venv
+.venv
+env
+
+# IDE
+.vscode
+.idea
+
+# Jupyter
+.ipynb_checkpoints
+notebooks/
+
+# Tests (not needed in prod image)
+tests/
+.pytest_cache/
+
+# MLflow local runs
+mlruns/
+mlartifacts/
+
+# Docs
+*.md
+!README.md
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs (generated at runtime)
+logs/
+
+# Large files (mounted at runtime)
+data/*.csv
+data/*.json
+data/gcs_key.json
+models/*.joblib
+
+# Secrets
+.env
