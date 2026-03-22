@@ -13,13 +13,10 @@ import os
 import sys
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, List, Optional
 
-import numpy as np
 import pandas as pd
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 # Ensure src/ is importable
@@ -39,7 +36,7 @@ class HealthResponse(BaseModel):
 
 
 class PredictionRequest(BaseModel):
-    features: Dict[str, float] = Field(
+    features: dict[str, float] = Field(
         ...,
         description="Feature name-value pairs matching the trained model's feature set",
         json_schema_extra={"example": {
@@ -58,13 +55,13 @@ class PredictionResponse(BaseModel):
 
 
 class BatchPredictionRequest(BaseModel):
-    records: List[Dict[str, float]] = Field(
+    records: list[dict[str, float]] = Field(
         ..., description="List of feature dictionaries for batch prediction"
     )
 
 
 class BatchPredictionResponse(BaseModel):
-    predictions: List[float]
+    predictions: list[float]
     count: int
     timestamp: str
 
@@ -75,23 +72,23 @@ class ForecastPoint(BaseModel):
 
 
 class ForecastResponse(BaseModel):
-    forecast: List[ForecastPoint]
-    generated_at: Optional[str]
+    forecast: list[ForecastPoint]
+    generated_at: str | None
     points: int
 
 
 class ModelInfoResponse(BaseModel):
     model_path: str
     n_features: int
-    feature_names: List[str]
-    best_params: Optional[Dict] = None
+    feature_names: list[str]
+    best_params: dict | None = None
 
 
 class MetricsResponse(BaseModel):
     requests_total: int
     predictions_total: int
     avg_prediction_kw: float
-    last_prediction_at: Optional[str]
+    last_prediction_at: str | None
     model_loaded_at: str
     uptime_seconds: float
 
@@ -109,11 +106,11 @@ class AppState:
         self.usage_min: float = 0.0
         self.usage_max: float = 1.0
         self.started_at: datetime = datetime.now(tz=None)
-        self.model_loaded_at: Optional[str] = None
+        self.model_loaded_at: str | None = None
         self.requests_total: int = 0
         self.predictions_total: int = 0
         self.prediction_sum: float = 0.0
-        self.last_prediction_at: Optional[str] = None
+        self.last_prediction_at: str | None = None
 
 
 state = AppState()

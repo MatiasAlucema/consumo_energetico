@@ -57,7 +57,7 @@ def load_weather_data(json_path: str) -> pd.DataFrame:
         raise DataLoadError(f"Weather JSON not found: {json_path}")
 
     try:
-        with open(json_path, "r", encoding="utf-8") as f:
+        with open(json_path, encoding="utf-8") as f:
             data = json.load(f)
     except json.JSONDecodeError as e:
         raise DataLoadError(f"Invalid JSON in {json_path}: {e}") from e

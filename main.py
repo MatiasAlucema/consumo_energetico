@@ -14,25 +14,23 @@ from dotenv import load_dotenv
 sys.path.insert(0, str(Path(__file__).parent / "src"))
 
 from voltix.data_loader import load_energy_data, load_weather_data, merge_energy_weather
-from voltix.data_quality import validate_energy, validate_weather, validate_merged
+from voltix.data_quality import validate_energy, validate_merged, validate_weather
 from voltix.experiment import (
-    init_mlflow,
-    log_data_quality,
-    log_training_run,
-    log_forecast_run,
     compare_runs,
     get_best_run,
+    init_mlflow,
+    log_data_quality,
 )
 from voltix.feature_engineering import engineer_features, preprocess_for_training, split_train_test
-from voltix.model import evaluate_on_test_months, load_model, train_xgboost
 from voltix.forecasting import (
+    fill_missing_weather,
     get_weather_forecast,
     plot_week_with_forecast,
     predict_next_48h,
     prepare_last_known,
     prepare_weather_hourly,
-    fill_missing_weather,
 )
+from voltix.model import evaluate_on_test_months, load_model, train_xgboost
 
 
 def setup_logging(log_dir: str = "logs"):
@@ -67,7 +65,7 @@ logger = logging.getLogger("voltix")
 
 
 def load_config(path: str = "config/config.yaml") -> dict:
-    with open(path, "r") as f:
+    with open(path) as f:
         return yaml.safe_load(f)
 
 
@@ -215,7 +213,7 @@ def cmd_forecast(cfg: dict):
     )
 
     import mlflow
-    with mlflow.start_run(run_name="forecast-48h") as run:
+    with mlflow.start_run(run_name="forecast-48h"):
         mlflow.set_tag("run_type", "forecast")
 
         logger.info("=" * 50)

@@ -1,7 +1,6 @@
 """Feature engineering for energy consumption prediction."""
 
 import logging
-from typing import Tuple
 
 import numpy as np
 import pandas as pd
@@ -12,7 +11,7 @@ LAG_STEPS = [1, 4, 12, 96, 192, 672]  # 15m, 1h, 3h, 1d, 2d, 1w
 ROLLING_WINDOWS = [4, 12, 96, 192, 672]
 
 
-def engineer_features(df: pd.DataFrame) -> Tuple[pd.DataFrame, float, float]:
+def engineer_features(df: pd.DataFrame) -> tuple[pd.DataFrame, float, float]:
     """Add temporal, lag, rolling, cyclic, and night indicator features.
 
     Returns the enriched DataFrame plus usage_min and usage_max for denormalization.
@@ -51,7 +50,7 @@ def engineer_features(df: pd.DataFrame) -> Tuple[pd.DataFrame, float, float]:
     return df, usage_min, usage_max
 
 
-def preprocess_for_training(df: pd.DataFrame) -> Tuple[pd.DataFrame, pd.Series, pd.DataFrame]:
+def preprocess_for_training(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series, pd.DataFrame]:
     """Remove NaN rows from lags/rolling and return X, y, df_clean."""
     df_clean = df.dropna().copy()
 

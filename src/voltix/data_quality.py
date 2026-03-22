@@ -8,9 +8,7 @@ Each validator returns a DataQualityReport with pass/fail checks and warnings.
 
 import logging
 from dataclasses import dataclass, field
-from typing import List, Optional
 
-import numpy as np
 import pandas as pd
 
 logger = logging.getLogger(__name__)
@@ -32,18 +30,18 @@ class DataQualityReport:
 
     dataset_name: str
     total_rows: int = 0
-    checks: List[CheckResult] = field(default_factory=list)
+    checks: list[CheckResult] = field(default_factory=list)
 
     @property
     def passed(self) -> bool:
         return all(c.passed for c in self.checks if c.severity == "error")
 
     @property
-    def warnings(self) -> List[CheckResult]:
+    def warnings(self) -> list[CheckResult]:
         return [c for c in self.checks if not c.passed and c.severity == "warning"]
 
     @property
-    def errors(self) -> List[CheckResult]:
+    def errors(self) -> list[CheckResult]:
         return [c for c in self.checks if not c.passed and c.severity == "error"]
 
     def summary(self) -> str:
@@ -88,7 +86,7 @@ def check_not_empty(df: pd.DataFrame, name: str) -> CheckResult:
     return CheckResult(name="not_empty", passed=True, message=f"{len(df)} rows")
 
 
-def check_no_duplicates(df: pd.DataFrame, subset: List[str]) -> CheckResult:
+def check_no_duplicates(df: pd.DataFrame, subset: list[str]) -> CheckResult:
     n_dups = df.duplicated(subset=subset).sum()
     if n_dups > 0:
         return CheckResult(
@@ -100,7 +98,7 @@ def check_no_duplicates(df: pd.DataFrame, subset: List[str]) -> CheckResult:
     return CheckResult(name="no_duplicates", passed=True, message="No duplicates")
 
 
-def check_nulls(df: pd.DataFrame, critical_cols: List[str], warn_cols: Optional[List[str]] = None) -> List[CheckResult]:
+def check_nulls(df: pd.DataFrame, critical_cols: list[str], warn_cols: list[str] | None = None) -> list[CheckResult]:
     results = []
     for col in critical_cols:
         if col not in df.columns:

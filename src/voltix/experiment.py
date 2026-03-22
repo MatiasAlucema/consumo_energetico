@@ -9,7 +9,7 @@ Provides a thin wrapper around MLflow to:
 import json
 import logging
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any
 
 import mlflow
 import mlflow.xgboost
@@ -61,12 +61,12 @@ def log_training_run(
     y_train: pd.Series,
     X_test: pd.DataFrame,
     y_test: pd.Series,
-    best_params: Dict[str, Any],
+    best_params: dict[str, Any],
     usage_min: float,
     usage_max: float,
     grid_search=None,
-    run_name: Optional[str] = None,
-    tags: Optional[Dict[str, str]] = None,
+    run_name: str | None = None,
+    tags: dict[str, str] | None = None,
 ) -> str:
     """Log a full training run to MLflow.
 
@@ -131,7 +131,7 @@ def log_forecast_run(
     df_forecast: pd.DataFrame,
     model_run_id: str,
     weather_source: str = "openweather",
-    run_name: Optional[str] = None,
+    run_name: str | None = None,
 ) -> str:
     """Log a forecast run with metadata about the prediction."""
     with mlflow.start_run(run_name=run_name or "forecast") as run:
@@ -166,7 +166,7 @@ def get_best_run(
     experiment_name: str = DEFAULT_EXPERIMENT,
     metric: str = "test_real_kw_mae",
     ascending: bool = True,
-) -> Optional[Dict[str, Any]]:
+) -> dict[str, Any] | None:
     """Get the best run from an experiment by a given metric."""
     client = MlflowClient()
     experiment = client.get_experiment_by_name(experiment_name)
@@ -246,7 +246,7 @@ def load_production_model(model_name: str = MODEL_NAME, stage: str = "latest"):
 # Internal helpers
 # ──────────────────────────────
 
-def _compute_metrics(y_true, y_pred, prefix: str) -> Dict[str, float]:
+def _compute_metrics(y_true, y_pred, prefix: str) -> dict[str, float]:
     """Compute regression metrics with a given prefix."""
     return {
         f"{prefix}_mae": float(mean_absolute_error(y_true, y_pred)),

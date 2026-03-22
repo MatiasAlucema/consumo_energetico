@@ -7,7 +7,6 @@ distributions against the training baseline.
 import logging
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Dict, List, Optional
 
 import numpy as np
 import pandas as pd
@@ -38,14 +37,14 @@ class DriftAlert:
 class DriftReport:
     """Aggregated drift report across features."""
 
-    alerts: List[DriftAlert] = field(default_factory=list)
+    alerts: list[DriftAlert] = field(default_factory=list)
 
     @property
     def has_drift(self) -> bool:
         return any(a.triggered for a in self.alerts)
 
     @property
-    def triggered_alerts(self) -> List[DriftAlert]:
+    def triggered_alerts(self) -> list[DriftAlert]:
         return [a for a in self.alerts if a.triggered]
 
     def summary(self) -> str:
@@ -64,8 +63,8 @@ class BaselineStats:
     """Compute and store baseline statistics from training data."""
 
     def __init__(self, X_train: pd.DataFrame, y_train: pd.Series):
-        self.feature_stats: Dict[str, Dict[str, float]] = {}
-        self.target_stats: Dict[str, float] = {}
+        self.feature_stats: dict[str, dict[str, float]] = {}
+        self.target_stats: dict[str, float] = {}
         self._compute(X_train, y_train)
 
     def _compute(self, X: pd.DataFrame, y: pd.Series):
@@ -83,14 +82,14 @@ class BaselineStats:
             "max": float(y.max()),
         }
 
-    def to_dict(self) -> Dict:
+    def to_dict(self) -> dict:
         return {
             "features": self.feature_stats,
             "target": self.target_stats,
         }
 
     @classmethod
-    def from_dict(cls, data: Dict) -> "BaselineStats":
+    def from_dict(cls, data: dict) -> "BaselineStats":
         obj = cls.__new__(cls)
         obj.feature_stats = data["features"]
         obj.target_stats = data["target"]
@@ -114,7 +113,7 @@ class DriftDetector:
     def check_drift(
         self,
         X_current: pd.DataFrame,
-        features: Optional[List[str]] = None,
+        features: list[str] | None = None,
     ) -> DriftReport:
         """Run drift checks on a batch of incoming data."""
         report = DriftReport()
@@ -179,11 +178,11 @@ class PredictionMonitor:
 
     def __init__(self, window_size: int = 1000):
         self.window_size = window_size
-        self.predictions: List[float] = []
-        self.actuals: List[float] = []
-        self.timestamps: List[str] = []
+        self.predictions: list[float] = []
+        self.actuals: list[float] = []
+        self.timestamps: list[str] = []
 
-    def log_prediction(self, predicted: float, actual: Optional[float] = None):
+    def log_prediction(self, predicted: float, actual: float | None = None):
         """Record a prediction (and optionally the actual value)."""
         self.predictions.append(predicted)
         self.timestamps.append(datetime.now(tz=None).isoformat())
@@ -197,7 +196,7 @@ class PredictionMonitor:
             if self.actuals:
                 self.actuals = self.actuals[-self.window_size:]
 
-    def get_stats(self) -> Dict[str, float]:
+    def get_stats(self) -> dict[str, float]:
         """Get current prediction distribution stats."""
         if not self.predictions:
             return {}
