@@ -1,0 +1,49 @@
+# ──────────────────────────────
+# Voltix Configuration
+# ──────────────────────────────
+
+data:
+  energy_csv: "data/residencial_2020_2025.csv"
+  weather_json: "data/residencial_clima_2020_2025.json"
+
+split:
+  train_start: "2020-01-01"
+  train_end: "2024-01-01"
+  test_start: "2024-01-01"
+  test_end: "2025-01-01"
+
+model:
+  output_path: "models/xgboost_best_model.joblib"
+  cv_splits: 5
+  param_grid:
+    n_estimators: [100, 200]
+    max_depth: [3, 5]
+    learning_rate: [0.01, 0.1]
+    subsample: [0.8]
+    colsample_bytree: [0.8]
+
+forecast:
+  timezone: "America/Costa_Rica"
+  buffer_minutes: 1440
+
+location:
+  lat: 9.660577
+  lon: -84.659828
+
+gcs:
+  bucket_path: "gs://egauge-data/datos"
+  credentials_path: "data/gcs_key.json"
+
+egauge:
+  uri: "https://egauge84637.d.egauge.net"
+  user: "owner"
+
+mlflow:
+  experiment_name: "voltix-energy-forecast"
+  tracking_uri: "mlruns"
+  # run_name: null  # auto-generated if not set
+
+output:
+  forecasts_dir: "forecasts"
+  plots_dir: "forecasts"
+  eval_plots_dir: "plots/evaluation"
