@@ -1,0 +1,52 @@
+# Environment & secrets
+.env
+data/gcs_key.json
+*.json.bak
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Model artifacts (large files)
+models/*.joblib
+
+# Forecast outputs
+forecasts/*.csv
+forecasts/*.png
+
+# Logs
+logs/
+
+# Data files (too large for git)
+data/*.csv
+data/*.json
+!data/.gitkeep
+
+# MLflow
+mlruns/
+mlartifacts/
+
+# Pytest cache
+.pytest_cache/
