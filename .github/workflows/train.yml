@@ -1,0 +1,70 @@
+name: Train Model (Manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      config_path:
+        description: "Path to config YAML"
+        required: false
+        default: "config/config.yaml"
+      run_name:
+        description: "MLflow run name"
+        required: false
+        default: ""
+
+jobs:
+  train:
+    name: Train XGBoost Model
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Cache pip
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('requirements.txt') }}
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Download data from GCS
+        if: false  # Enable when GCS credentials are configured as secrets
+        env:
+          GCS_KEY: ${{ secrets.GCS_KEY_JSON }}
+        run: |
+          echo "$GCS_KEY" > data/gcs_key.json
+          python -c "
+          from gcsfs import GCSFileSystem
+          fs = GCSFileSystem(token='data/gcs_key.json')
+          # Download latest data files
+          "
+
+      - name: Run training pipeline
+        env:
+          OPENWEATHER_API_KEY: ${{ secrets.OPENWEATHER_API_KEY }}
+        run: python main.py train --config ${{ github.event.inputs.config_path }}
+
+      - name: Upload model artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: model-${{ github.run_number }}
+          path: |
+            models/
+            mlruns/
+            plots/
+
+      - name: Upload training logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: training-logs-${{ github.run_number }}
+          path: logs/
