@@ -1,0 +1,2 @@
+# Notebooks count as generated — real code is in src/
+*.ipynb linguist-generated=true
